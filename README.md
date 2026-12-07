@@ -1,4 +1,4 @@
-﻿# MotoresGraficos R1-R2
+﻿# Motores Gráficos
 
 Proyecto desarrollado en Unreal Engine 5.8 utilizando C++ y Blueprints.
 
