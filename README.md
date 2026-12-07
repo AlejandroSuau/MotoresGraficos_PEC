@@ -4,7 +4,7 @@ Proyecto desarrollado en Unreal Engine 5.8 utilizando C++ y Blueprints.
 
 ## Demo
 
-[![Watch the gameplay demo](https://img.youtube.com/vi/TZ216g5uHPk/maxresdefault.jpg)](https://www.youtube.com/watch?v=TZ216g5uHPk)
+[![Watch the gameplay demo](https://img.youtube.com/vi/dEKT1R66vPg/maxresdefault.jpg)](https://www.youtube.com/watch?v=dEKT1R66vPg)
 
 ## GameMode y personaje jugable
 
@@ -111,7 +111,7 @@ Mantener pulsado el botón izquierdo del ratón mantiene la animación de dispar
 
 ## Sistema de disparo mediante Line Trace
 
-Primero se realiza un trace desde la cámara para determinar el punto al que está apuntando el jugador. 
+Primero se realiza un trace desde la cámara para determinar el punto al que está apuntando el jugador.
 Posteriormente se realiza el disparo real desde el socket `MuzzleSocket` situado en el cañón del rifle hacia el punto determinado anteriormente.
 
 El personaje también rota hacia la dirección de apuntado al disparar.
@@ -219,6 +219,109 @@ Mientras que el Mesh del personaje puede encontrarse en Mixamo:
 
 Los assets del mapa (son de pago, aunque yo dispongo de ellos):
 https://www.fab.com/listings/60cf60a7-3646-40ed-bdc9-0159eefb9db0
+
+También se han incorporado nuevos assets gratuitos procedentes del FAB de Epic para ampliar la ambientación y decoración del escenario:
+
+- https://www.fab.com/listings/8b4bcd8e-c234-433d-905b-29676e29340e
+- https://www.fab.com/listings/c4b27559-0f23-4a97-9889-b6eb1f625af3
+
+## Iluminación del escenario
+
+Se ha añadido iluminación artificial tanto en el exterior como en el interior de las edificaciones del escenario.
+
+### Iluminación exterior
+
+Se ha creado un Blueprint reutilizable:
+
+- `BP_StreetLight`
+
+Este Blueprint incorpora el modelo de la farola y un componente `SpotLight` orientado hacia el suelo.
+
+Se han configurado propiedades como la intensidad, temperatura, radio de iluminación, ángulo del cono y dispersión volumétrica de la luz.
+
+De esta forma, las farolas iluminan las zonas exteriores del escenario y permiten apreciar los haces de luz gracias a la niebla volumétrica.
+
+### Iluminación interior
+
+Se han utilizado Blueprints con componentes `PointLight` para iluminar el interior de las edificaciones.
+
+Al contrario que los Spot Light, los Point Light emiten luz en todas las direcciones, permitiendo iluminar los espacios interiores de forma más uniforme.
+
+El uso de Blueprints permite reutilizar estos elementos de iluminación en diferentes puntos del escenario.
+
+## Ciclo de día y noche
+
+Se ha creado un Blueprint:
+
+- `BP_DayNightCycle`
+
+Este Blueprint permite simular un ciclo continuo de día y noche mediante la rotación del `DirectionalLight`, que representa la iluminación solar del escenario.
+
+Se utilizan las siguientes variables:
+
+- `SunLight`: referencia al Directional Light del escenario.
+- `SunSpeed`: velocidad de rotación del sol.
+
+Mediante `Event Tick` se multiplica el valor `Delta Seconds` por `SunSpeed` para calcular la rotación que debe aplicarse en cada frame.
+
+El resultado se aplica al eje Y (Pitch) mediante los nodos:
+
+- `Make Rotator`
+- `Add Actor Local Rotation`
+
+De esta forma, el sol gira continuamente, simulando las diferentes fases del día: amanecer, mediodía, atardecer y noche.
+
+La velocidad del ciclo es configurable y la utilización de Delta Seconds permite que el movimiento sea independiente de la tasa de frames.
+
+El cielo y la iluminación ambiental se actualizan dinámicamente conforme cambia la orientación del sol.
+
+La iluminación artificial permanece activa durante todo el ciclo.
+
+## Ambientación y efectos atmosféricos
+
+Se han utilizado diferentes sistemas nativos de Unreal Engine para mejorar la ambientación y conseguir una mayor coherencia visual en el escenario:
+
+- `Directional Light`: iluminación solar dinámica.
+- `Sky Light`: iluminación ambiental con Real Time Capture.
+- `Sky Atmosphere`: representación del cielo y dispersión atmosférica de la luz solar.
+- `Volumetric Cloud`: representación de las nubes volumétricas.
+- `Exponential Height Fog`: generación de niebla ambiental y volumétrica.
+- `Post Process Volume`: ajustes de exposición y efectos visuales.
+
+La niebla volumétrica permite aportar profundidad al escenario y visualizar los haces de luz generados por las farolas.
+
+La exposición automática permite adaptar la luminosidad del escenario a las diferentes condiciones de iluminación durante el ciclo de día y noche.
+
+## Sistema de lluvia pseudoaleatoria mediante Niagara
+
+Se ha implementado un efecto climático de lluvia utilizando el sistema de partículas `Niagara FX` de Unreal Engine.
+
+Se ha creado un sistema Niagara:
+
+- `NS_Rain`
+
+Y su correspondiente material:
+
+- `M_Rain`
+
+Las partículas se generan dentro de una región situada por encima del personaje, utilizando una velocidad negativa en el eje Z para simular la caída de las gotas de lluvia.
+
+El sistema Niagara está incorporado al Blueprint del personaje mediante un componente:
+
+- `RainFX`
+
+De esta forma, el emisor acompaña al personaje durante su desplazamiento, evitando tener que generar partículas de lluvia sobre toda la superficie del mapa.
+
+La aparición y duración de la lluvia se gestionan mediante Blueprint utilizando los eventos:
+
+- `StartRain`
+- `StopRain`
+
+Se utilizan los nodos `Random Float in Range` y `Delay` para determinar de forma pseudoaleatoria tanto el tiempo de espera hasta la siguiente lluvia como su duración.
+
+El sistema Niagara se activa y desactiva mediante los nodos `Activate` y `Deactivate`, repitiendo continuamente este proceso durante la partida.
+
+El sistema meteorológico funciona de forma independiente al ciclo de día y noche, permitiendo que llueva en cualquier momento.
 
 ## Controles
 
