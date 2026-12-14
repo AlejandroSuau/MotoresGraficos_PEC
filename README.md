@@ -323,9 +323,92 @@ El sistema Niagara se activa y desactiva mediante los nodos `Activate` y `Deacti
 
 El sistema meteorológico funciona de forma independiente al ciclo de día y noche, permitiendo que llueva en cualquier momento.
 
+## Sistema de menús e interfaz de usuario
+
+Se ha implementado un sistema de menús interactivos utilizando `UMG (Unreal Motion Graphics)` y Blueprints.
+
+Se han creado los siguientes Widget Blueprints:
+
+- `WBP_MainMenu`
+- `WBP_PauseMenu`
+- `WBP_Settings`
+
+Todos los menús comparten un mismo diseño visual, siguiendo una estética industrial acorde con la ambientación del escenario.
+
+### Menú principal
+
+Se ha creado un mapa independiente para el menú principal:
+
+- `L_MainMenu`
+
+Y su correspondiente GameMode:
+
+- `BP_MenuGameMode`
+
+El menú principal se muestra automáticamente al iniciar el juego y dispone de las siguientes opciones:
+
+- Play: carga el mapa jugable mediante `Open Level`.
+- Settings: permite acceder al menú de configuración.
+- Quit: permite cerrar el juego mediante `Quit Game`.
+
+Se utilizan los nodos `Set Input Mode UI Only` y `Set Input Mode Game Only` para gestionar el control del ratón y el teclado durante la navegación entre el menú y el escenario jugable.
+
+### Menú de pausa
+
+Se ha creado la acción de entrada:
+
+- `IA_Pause`
+
+Esta acción está asociada a la tecla Escape dentro del contexto de entrada `IMC_Player`.
+
+Al pulsar esta tecla durante la partida, se muestra el menú de pausa y se detiene el juego mediante el nodo `Set Game Paused`.
+
+El menú dispone de las siguientes opciones:
+
+- Resume: reanuda la partida.
+- Settings: permite modificar la configuración del juego.
+- Main Menu: permite regresar al menú principal.
+- Quit: permite cerrar el juego.
+
+Al reanudar la partida, se oculta el cursor y se devuelve el control al personaje.
+
+### Menú de configuración (Settings)
+
+Se ha creado un menú de configuración reutilizable, accesible tanto desde el menú principal como desde el menú de pausa.
+
+Este menú permite modificar dos parámetros del juego:
+
+#### Volumen del sonido
+
+Se utiliza un `Slider` con valores comprendidos entre 0 y 1, representando un volumen del 0 % al 100 %.
+
+Para gestionar el volumen se utilizan los siguientes recursos:
+
+- `SC_Master`: Sound Class.
+- `SM_Master`: Sound Mix.
+
+Mediante el nodo `Set Sound Mix Class Override` se modifica dinámicamente el volumen de los sonidos asociados a esta clase.
+
+#### Resolución de pantalla
+
+Se utiliza un `Combo Box` que permite seleccionar entre diferentes resoluciones:
+
+- 1280x720
+- 1600x900
+- 1920x1080
+- 2560x1440
+
+La resolución se gestiona mediante el sistema nativo `Game User Settings` de Unreal Engine. Si la resolución que tiene el jugador en ese momento no existe en el dropdown list, la añade.
+
+Se utilizan los nodos `Set Screen Resolution`, `Apply Settings` y `Save Settings` para aplicar y guardar la configuración seleccionada.
+
+El botón Apply permite aplicar la configuración y el botón Back permite regresar al menú desde el que se ha accedido a Settings.
+
 ## Controles
 
 - W / A / S / D: Movimiento
 - Ratón: Cámara
 - Espacio: Saltar
 - Botón izquierdo del ratón: Disparar
+- E: Interactuar
+- Escape: Abrir menú de pausa
