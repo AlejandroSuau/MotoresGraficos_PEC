@@ -39,6 +39,9 @@ void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	Health = MaxHealth;
+	CurrentAmmo = InitialAmmo;
+
 	// Add the player's input mapping context to the Enhanced Input subsystem.
 	if (auto* PlayerController = Cast<APlayerController>(Controller))
 	{
@@ -54,6 +57,19 @@ void APlayerCharacter::BeginPlay()
 		if (CrosshairWidget)
 		{
 			CrosshairWidget->AddToViewport();
+		}
+	}
+
+	// Create and display the player HUD.
+	if (PlayerHUDWidgetClass && IsLocallyControlled())
+	{
+		if (auto* PlayerController = Cast<APlayerController>(Controller))
+		{
+			PlayerHUDWidget = CreateWidget<UUserWidget>(PlayerController, PlayerHUDWidgetClass);
+			if (PlayerHUDWidget)
+			{
+				PlayerHUDWidget->AddToViewport();
+			}
 		}
 	}
 }
@@ -136,6 +152,12 @@ void APlayerCharacter::Look(const FInputActionValue& Value)
 
 void APlayerCharacter::StartShooting()
 {
+	if (Health <= 0.0f || CurrentAmmo <= 0)
+	{
+		StopShooting();
+		return;
+	}
+	
 	if (!bCanShoot) { return; }
 
 	bIsShooting = true;
@@ -184,9 +206,7 @@ void APlayerCharacter::StartShooting()
 	const FVector AimPoint = CameraHit.bBlockingHit ? CameraHit.ImpactPoint : CameraTraceEnd;
 
 	// Find the rifle component.
-	auto WeaponComponents = GetComponentsByTag(
-			UStaticMeshComponent::StaticClass(),
-			FName("Weapon"));
+	auto WeaponComponents = GetComponentsByTag(UStaticMeshComponent::StaticClass(), FName("Weapon"));
 
 	if (WeaponComponents.IsEmpty()) { return; }
 
@@ -194,6 +214,8 @@ void APlayerCharacter::StartShooting()
 	if (!WeaponMesh) { return; }
 
 	const FVector MuzzleLocation = WeaponMesh->GetSocketLocation(FName("MuzzleSocket"));
+
+	CurrentAmmo--;
 
 	// Second trace: the actual shot starts at the rifle muzzle
 	// and travels towards the point selected by the camera.
@@ -281,4 +303,32 @@ void APlayerCharacter::StartPortalCooldown()
 bool APlayerCharacter::CanUsePortal() const
 {
 	return bCanUsePortal;
+}
+
+float APlayerCharacter::TakeDamage(
+	float DamageAmount,
+	const FDamageEvent& DamageEvent,
+	AController* EventInstigator,
+	AActor* DamageCauser)
+{
+	if (Health <= 0.0f || DamageAmount <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	const float ActualDamage = Super::TakeDamage(
+		DamageAmount,
+		DamageEvent,
+		EventInstigator,
+		DamageCauser);
+
+	const float PreviousHealth = Health;
+	Health = FMath::Clamp(Health - ActualDamage, 0.0f, MaxHealth);
+
+	if (Health <= 0.0f)
+	{
+		StopShooting();
+	}
+
+	return (PreviousHealth - Health);
 }

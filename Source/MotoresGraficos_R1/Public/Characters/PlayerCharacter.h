@@ -25,6 +25,13 @@ public:
 	bool CanUsePortal() const;
 	void StartPortalCooldown();
 
+	// Handles damage received by the player.
+	virtual float TakeDamage(
+		float DamageAmount,
+		const FDamageEvent& DamageEvent,
+		AController* EventInstigator,
+		AActor* DamageCauser) override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -39,7 +46,7 @@ protected:
 	// Starts and stops the shooting animation montage.
 	void StartShooting();
 	void StopShooting();
-
+	
 	// Input mapping context used by the player.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	UInputMappingContext* PlayerMappingContext { nullptr };
@@ -66,6 +73,12 @@ protected:
 	// Horizontal movement speed used by the Animation Blueprint.
 	UPROPERTY(BlueprintReadOnly, Category = "Animation")
 	float Speed { 0.f };
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health")
+	float MaxHealth = 100.0f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
+	float Health = 100.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	float WeaponDamage = 25.0f;
@@ -75,12 +88,24 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
 	TSubclassOf<UUserWidget> CrosshairWidgetClass;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UUserWidget> PlayerHUDWidgetClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portal")
 	float PortalCooldown = 0.5f;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	int32 InitialAmmo = 120;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	int32 CurrentAmmo = 120;
+	
 	UPROPERTY()
 	UUserWidget* CrosshairWidget = nullptr;
+
+	UPROPERTY()
+	UUserWidget* PlayerHUDWidget = nullptr;
 	
 	UPROPERTY()
 	ADoorActor* CurrentDoor = nullptr;
